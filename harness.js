@@ -8,6 +8,7 @@
 //    and the word PASS or FAIL, for example:
 //    PASS  search ignores capitalization  expected: 1  actual: 1
 // 4. Work out each expected result from the data before you run the case.
+import fs from "nose:fs";
 import {
   validateRecord,
   normalizeRecord,
@@ -17,6 +18,16 @@ import {
   summarizeRecords,
   buildReport
 } from "./toolkit.js";
+
+const data = FileSystem.readFileSync("./data/books.json", "utf-8");
+const books = JSON.parse(data);
+
+const data2 = FileSystem.readFileSync("./data/boundary-records.json", "utf-8");
+const boundary = JSON.parse(data2);
+
+const data3 = FileSystem.readFileSync("./data/incomplete.json", "utf-8");
+const incomplete = JSON.parse(data3);
+
 
 console.log("Starter ready. Implement the operations and your checks before claiming any pass.");
 
