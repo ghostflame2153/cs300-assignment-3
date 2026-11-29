@@ -13,3 +13,28 @@
 // Above each function, write a short comment: what it takes, what it returns,
 // and whether it changes its input. Decide your tie rule for equal values
 // and the shape of your validation errors before you write the code.
+
+
+//validateRecords takes the information about the books and checks if its an object, whether it has a title or author that is a string, or pages that is a number.
+// it then checks all of these, returns with the errors if there is any. 
+
+function validateRecord(record) {
+    const errors = [];
+        if (!record || typeof record !=="object") {
+            return { isValid: false, errors: ["Not an object"] };
+        }
+        if (typeof record.title !== "string") {
+            errors.push("Error with Title"); 
+        }
+        if (typeof record.author !== "string") {
+            errors.push("Error with Author");
+        } 
+        if (typeof record.pages !== "number") {
+            errors.push("Error with Pages");
+        }
+
+        return {
+            isValid: errors.length === 0,
+            errors
+        };
+    }

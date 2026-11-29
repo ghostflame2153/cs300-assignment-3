@@ -9,3 +9,5 @@
 //    PASS  search ignores capitalization  expected: 1  actual: 1
 // 4. Work out each expected result from the data before you run the case.
 console.log("Starter ready. Implement the operations and your checks before claiming any pass.");
+
+
