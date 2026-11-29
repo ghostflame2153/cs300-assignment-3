@@ -15,10 +15,10 @@
 // and the shape of your validation errors before you write the code.
 
 
-//validateRecords takes the information about the books and checks if its an object, whether it has a title or author that is a string, or pages that is a number.
+//validateRecords takes the information about the books and checks if its an object, whether it has a title or author that is a string, or minutes that is a number.
 // it then checks all of these, returns with the errors if there is any. 
 
-function validateRecord(record) {
+export function validateRecord(record) {
     const errors = [];
         if (!record || typeof record !=="object") {
             return { isValid: false, errors: ["Not an object"] };
@@ -26,11 +26,11 @@ function validateRecord(record) {
         if (typeof record.title !== "string") {
             errors.push("Error with Title"); 
         }
-        if (typeof record.author !== "string") {
-            errors.push("Error with Author");
+        if (typeof record.creator !== "string") {
+            errors.push("Error with creator");
         } 
-        if (typeof record.pages !== "number") {
-            errors.push("Error with Pages");
+        if (typeof record.minutes !== "number") {
+            errors.push("Error with Minutes");
         }
         if (!record.id && record.id !==0) {
             errors.push("No id")
@@ -47,9 +47,9 @@ export function normalizeRecord(record) {
   return {
     ...record,
     title: typeof record.title === "string" ? record.title.trim() : "",
-    author: typeof record.author === "string" ? record.author.trim() : "",
+    creator: typeof record.creator === "string" ? record.creator.trim() : "",
     genre: typeof record.genre === "string" ? record.genre.trim().toLowerCase() : "unknown",
-    pages: Number(record.pages) || 0,
+    minutes: Number(record.minutes) || 0,
     rating: Number(record.rating) || 0,
     read: Boolean(record.read)
   }; 
@@ -69,9 +69,9 @@ export function searchRecords(records, query){
 
     return records.filter((record) =>{
         const titleSearch = record.title.toLowerCase().includes(cleanQuery);
-        const authorSearch = record.author.toLowerCase().includes(cleanQuery);
+        const creatorSearch = record.creator.toLowerCase().includes(cleanQuery);
         const genreSearch = record.genre.toLowerCase().includes(cleanQuery);
-        return titleSearch || authorSearch || genreSearch;
+        return titleSearch || creatorSearch || genreSearch;
     });
     
 }
@@ -96,14 +96,14 @@ export function sortRecords(records, property) {
 //then creates an array where everything is read, and combines all the aspects (total pagecounts, average rating, readcount, and number of objects)
 export function summarizeRecords(records) {
     if (records.length === 0) {
-        return {count: 0, readCount: 0, totalPages: 0, averageRating: 0 };
+        return {count: 0, readCount: 0, totalMinutes: 0, averageRating: 0 };
     }
     const readCount = records.filter((r) => r.read).length;
-    const totalPages = records.reduce((sum, r) => sum + r.pages, 0);
-    const averageRating = records.reduce((sum, r) = sum + r.rating, 0);
+    const totalMinutes = records.reduce((sum, r) => sum + r.minutes, 0);
+    const averageRating = records.reduce((sum, r) => sum + r.rating, 0);
 
     return {
-        count: records.length, readCount, totalPages,
+        count: records.length, readCount, totalMinutes,
         averageRating: Number((totalRating / records.length).toFixed(2)) 
     };
 }
@@ -112,17 +112,17 @@ export function summarizeRecords(records) {
 //Does use the previous normalizeRecord 
 export function buildReport(records) {
     if (records.length === 0) {
-        return {count: 0, readCount: 0, totalPages: 0, averageRating: 0 };
+        return {count: 0, readCount: 0, totalMinutes: 0, averageRating: 0 };
     }
    const normalized = records.map(normalizeRecord);
    const readCount = normalized.filter((r) => r.read).length;
-   const totalPages = normalized.reduce((sum, r) => sum + r.pages, 0);
+   const totalMinutes = normalized.reduce((sum, r) => sum + r.minutes, 0);
    const totalRating = normalized.reduce((sum, r) => sum+r.rating, 0);
 
    return {
     count: normalized.length,
     readCount,
-    totalPages,
+    totalMinutes,
     averageRating: Number((totalRating / normalized.length).toFixed(2))
    }
 
