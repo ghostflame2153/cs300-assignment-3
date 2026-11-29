@@ -32,6 +32,9 @@ function validateRecord(record) {
         if (typeof record.pages !== "number") {
             errors.push("Error with Pages");
         }
+        if (!record.id && record.id !==0) {
+            errors.push("No id")
+        }
 
         return {
             isValid: errors.length === 0,
