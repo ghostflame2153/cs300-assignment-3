@@ -38,3 +38,89 @@ function validateRecord(record) {
             errors
         };
     }
+// Trims and normalizes the record and then returns
+// a copy with the normalized values
+export function normalizeRecord(record) {
+  return {
+    ...record,
+    title: typeof record.title === "string" ? record.title.trim() : "",
+    author: typeof record.author === "string" ? record.author.trim() : "",
+    genre: typeof record.genre === "string" ? record.genre.trim().toLowerCase() : "unknown",
+    pages: Number(record.pages) || 0,
+    rating: Number(record.rating) || 0,
+    read: Boolean(record.read)
+  }; 
+}
+
+//uses condition to filter and produce a sorted output array.
+
+export function filterRecords(records, condition) {
+    return records.filter(condition)
+}
+
+//searches for title, author, or genre
+
+export function searchRecords(records, query){
+    const cleanQuery = String (query || "").trim().toLowerCase();
+    if(!cleanQuery) return [...records];
+
+    return records.filter((record) =>{
+        const titleSearch = record.title.toLowerCase().includes(cleanQuery);
+        const authorSearch = record.author.toLowerCase().includes(cleanQuery);
+        const genreSearch = record.genre.toLowerCase().includes(cleanQuery);
+        return titleSearch || authorSearch || genreSearch;
+    });
+    
+}
+
+
+//searches records and property (string) to sort by
+//sorts ascending, that sorts by id if equal. 
+export function sortRecords(records, property) {
+    return [...records].sort((a,b) => {
+        const valA = a[property];
+        const valB = b[property];
+
+        if (valA < valB) return -1;
+        if (valA > valB) return 1;
+
+        return a.id - b.id;
+    });
+}
+
+
+//if array is empty, returns 0 in all
+//then creates an array where everything is read, and combines all the aspects (total pagecounts, average rating, readcount, and number of objects)
+export function summarizeRecords(records) {
+    if (records.length === 0) {
+        return {count: 0, readCount: 0, totalPages: 0, averageRating: 0 };
+    }
+    const readCount = records.filter((r) => r.read).length;
+    const totalPages = records.reduce((sum, r) => sum + r.pages, 0);
+    const averageRating = records.reduce((sum, r) = sum + r.rating, 0);
+
+    return {
+        count: records.length, readCount, totalPages,
+        averageRating: Number((totalRating / records.length).toFixed(2)) 
+    };
+}
+
+//normalizes and summarizes 
+//Does use the previous normalizeRecord 
+export function buildReport(records) {
+    if (records.length === 0) {
+        return {count: 0, readCount: 0, totalPages: 0, averageRating: 0 };
+    }
+   const normalized = records.map(normalizeRecord);
+   const readCount = normalized.filter((r) => r.read).length;
+   const totalPages = normalized.reduce((sum, r) => sum + r.pages, 0);
+   const totalRating = normalized.reduce((sum, r) => sum+r.rating, 0);
+
+   return {
+    count: normalized.length,
+    readCount,
+    totalPages,
+    averageRating: Number((totalRating / normalized.length).toFixed(2))
+   }
+
+}
