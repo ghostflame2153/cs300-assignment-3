@@ -75,3 +75,17 @@ runCase("Test 4: searchRecords", () => {
   assert.equal(searchTest[1].title, "Quiet Satellites", "Error, incorrect title for the test description.");
   console.log("Test 4: success")
   });
+
+  runCase("Test 5: sortRecords", () => {
+    const sortTest = sortRecords(books, "title",)
+    assert.equal(sortTest[0].title, "Cloud Atlas Practice", "Error, first value title is incorrect.")
+    console.log("Test 5: Success")
+  })
+
+  runCase("Test 6: summarizeRecords", () => {
+    const summaryTest = summarizeRecords(books);
+    
+    assert.equal(summaryTest.count, 8, "Incorrect number of books");
+    console.log("Test 6: Success")
+
+  })

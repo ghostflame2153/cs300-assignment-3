@@ -94,21 +94,27 @@ export function sortRecords(records, property) {
 
 
 //if array is empty, returns 0 in all
-//then creates an array where everything is read, and combines all the aspects (total pagecounts, average rating, readcount, and number of objects)
+//then creates an array checking averageMinutes, how many categories (or if there isnt one), how many books, and the total time for all them. 
 export function summarizeRecords(records) {
     if (records.length === 0) {
-        return {count: 0, readCount: 0, totalMinutes: 0, averageRating: 0 };
+        return {count: 0, totalMinutes: 0, averageMinutes: 0, byCategory:{} };
     }
-    const readCount = records.filter((r) => r.read).length;
     const totalMinutes = records.reduce((sum, r) => sum + r.minutes, 0);
-    const averageRating = records.reduce((sum, r) => sum + r.rating, 0);
+    const averageMinutes = Number((totalMinutes / records.length).toFixed(2));
 
-    return {
-        count: records.length, readCount, totalMinutes,
-        averageRating: Number((totalRating / records.length).toFixed(2)) 
-    };
+    const byCategory = records.reduce((acc, r) => {
+    const cat = r.category ?? "Uncategorized";
+    acc[cat] = (acc[cat] || 0) + 1;
+    return acc;
+  }, {});
+
+  return {
+    count: records.length,
+    totalMinutes,
+    averageMinutes,
+    byCategory
+  };
 }
-
 //normalizes and summarizes 
 //Does use the previous normalizeRecord 
 export function buildReport(records) {
