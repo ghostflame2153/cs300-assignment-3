@@ -42,11 +42,36 @@ function runCase(name, fn) {
 }
 console.log("Starter ready. Implement the operations and your checks before claiming any pass.");
 
+
+//Tests validateRecord on the first book.
+//Notably uses validateTest.errors.join because it checks the entire first book to validate so it could error at minutes or something. 
 runCase("Test 1: Checks that validateRecord works",() =>{
   const validateTest = validateRecord(books[0]);
   assert.equal(validateTest.isValid, true, `Validation Error: Fail( ${validateTest.errors.join(", ")})`);
   console.log("Test 1: Success")
 });
 
+//Tests normalize Records on the third book in the boundary.json to remove the spaces.
+runCase("Test 2: normalizeRecords check",() =>{
+  const normalizeTest = normalizeRecord(boundary[2]);
+  assert.equal(normalizeTest.title,"ROBOT GARDEN", `Normalization Error: Fail`);
+  console.log("Test 2: Success")
+});
 
 
+//Test filterRecords for books with 240 minutes, and double checks that the titles match what should be
+runCase("Test 3: filterRecords check", () =>{
+  const filterTest = filterRecords(books, (book) => book.minutes === 240);
+  assert.equal(filterTest.length, 2, "Error, two books should show.");
+  
+  assert.deepEqual( filterTest.map((book) => book.title), ["Robot Garden", "Quiet Satellites"], 
+  "Book titles error on filter");
+console.log("Test 3 Success")
+});
+
+runCase("Test 4: searchRecords", () => {
+  const searchTest = searchRecords(books, "Fictional practice book for the science fiction collection.");
+  assert.equal(searchTest.length > 0, true, "Search Error: No matching books found");
+  assert.equal(searchTest[1].title, "Quiet Satellites", "Error, incorrect title for the test description.");
+  console.log("Test 4: success")
+  });

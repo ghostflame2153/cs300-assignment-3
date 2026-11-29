@@ -64,14 +64,15 @@ export function filterRecords(records, condition) {
 //searches for title, author, or genre
 
 export function searchRecords(records, query){
-    const cleanQuery = String (query || "").trim().toLowerCase();
+    const cleanQuery = String (query ?? "").trim().toLowerCase();
     if(!cleanQuery) return [...records];
 
     return records.filter((record) =>{
-        const titleSearch = record.title.toLowerCase().includes(cleanQuery);
-        const creatorSearch = record.creator.toLowerCase().includes(cleanQuery);
-        const genreSearch = record.genre.toLowerCase().includes(cleanQuery);
-        return titleSearch || creatorSearch || genreSearch;
+        const titleSearch = String(record.title ?? "").toLowerCase().includes(cleanQuery);
+        const creatorSearch = String(record.creator ?? "").toLowerCase().includes(cleanQuery);
+        const genreSearch = String(record.genre ?? "").toLowerCase().includes(cleanQuery);
+        const descriptionSearch = String(record.description ?? "").toLowerCase().includes(cleanQuery);
+        return titleSearch || creatorSearch || genreSearch || descriptionSearch; 
     });
     
 }
