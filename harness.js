@@ -29,6 +29,8 @@ const boundary = JSON.parse(data2);
 const data3 = fs.readFileSync("./data/incomplete.json", "utf-8");
 const incomplete = JSON.parse(data3);
 
+const data4 = fs.readFileSync("./data/empty.json", "utf-8");
+const empty = JSON.parse(data4);
 
 
 function runCase(name, fn) {
@@ -47,15 +49,15 @@ console.log("Starter ready. Implement the operations and your checks before clai
 //Notably uses validateTest.errors.join because it checks the entire first book to validate so it could error at minutes or something. 
 runCase("Test 1: Checks that validateRecord works",() =>{
   const validateTest = validateRecord(books[0]);
-  assert.equal(validateTest.isValid, true, `Validation Error: Fail( ${validateTest.errors.join(", ")})`);
-  console.log("Test 1: Success")
+  assert.equal(validateTest.isValid, true, `Validation Error: Fail( ${validateTest.errors.join(", ")})`)
+//  console.log("Test 1: Success")
 });
 
 //Tests normalize Records on the third book in the boundary.json to remove the spaces.
 runCase("Test 2: normalizeRecords check",() =>{
   const normalizeTest = normalizeRecord(boundary[2]);
   assert.equal(normalizeTest.title,"ROBOT GARDEN", `Normalization Error: Fail`);
-  console.log("Test 2: Success")
+//  console.log("Test 2: Success")
 });
 
 
@@ -66,26 +68,76 @@ runCase("Test 3: filterRecords check", () =>{
   
   assert.deepEqual( filterTest.map((book) => book.title), ["Robot Garden", "Quiet Satellites"], 
   "Book titles error on filter");
-console.log("Test 3 Success")
+//console.log("Test 3 Success")
 });
 
 runCase("Test 4: searchRecords", () => {
   const searchTest = searchRecords(books, "Fictional practice book for the science fiction collection.");
   assert.equal(searchTest.length > 0, true, "Search Error: No matching books found");
   assert.equal(searchTest[1].title, "Quiet Satellites", "Error, incorrect title for the test description.");
-  console.log("Test 4: success")
+//  console.log("Test 4: success")
   });
 
   runCase("Test 5: sortRecords", () => {
     const sortTest = sortRecords(books, "title",)
     assert.equal(sortTest[0].title, "Cloud Atlas Practice", "Error, first value title is incorrect.")
-    console.log("Test 5: Success")
+  //  console.log("Test 5: Success")
   })
 
   runCase("Test 6: summarizeRecords", () => {
     const summaryTest = summarizeRecords(books);
     
     assert.equal(summaryTest.count, 8, "Incorrect number of books");
-    console.log("Test 6: Success")
+   // console.log("Test 6: Success")
 
   })
+
+  runCase("Test 7: buildReport", () => {
+    const buildTest = buildReport(books);
+      assert.equal(buildTest.count, 8 ,"Incorrect number of books");
+//console.log("Test 7: Success")
+  })
+
+  runCase("Test 8: edge1", () => {
+    const emptyTest =  validateRecord(empty);
+    assert.equal(emptyTest.isValid, true, `Validation Error: Fail( ${emptyTest.errors.join(", ")})`);
+  })
+
+  runCase("Test 9: missing", () => {
+    const missingTest = validateRecord(boundary[0]);
+     assert.equal(missingTest.isValid, true, `Validation Error: Fail( ${missingTest.errors.join(", ")})`)
+  })
+
+  runCase("Test 10: bad id", () => {
+    const badid = validateRecord(boundary[1]);
+    assert.equal(missingTest.isValid, true, `Validation Error: Fail( ${missingTest.errors.join(", ")})`)
+  })
+
+  runCase("Test 10.5: badnum", () => {
+    const badnum = filterRecords(boundary, (book) => book.minutes === thirty); 
+
+    })
+
+    runCase("Test 11: caps", () => {
+    const caps = searchRecords(boundary, "robot");
+    assert.equal(caps.length > 0, true, "Error: no books shown");
+    assert.equal(caps[0].title,"  ROBOT GARDEN  ", "Error: doesnt say Robot Garden or formatting issue");
+    });
+
+    runCase("Test 12: sort", () => {
+      const sortBound = sortRecords(books, "description");
+      assert.equal(sortBound.length, books.length, "Error: sorted array length changed");
+      assert.equal(sortBound[0].id < sortBound[1].id, true, "Error: did not break ties by id ascending");
+    })
+// const report = buildReport(books);
+//console.dir(report, { depth: null });
+runCase ("nonmutible", () => {
+  const originArray = structuredClone(books);
+  const origin = structuredClone(books);
+
+  const normalized = normalizeRecord(books);
+  const sort = sortRecords(books, "title");
+
+    assert.deepEqual(books, origin, "Error: Mutated");
+  assert.deepEqual(books, originArray, "Error: Mutated");
+})

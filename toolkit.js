@@ -40,7 +40,7 @@ export function validateRecord(record) {
             isValid: errors.length === 0,
             errors
         };
-    }
+    }    
 // Trims and normalizes the record and then returns
 // a copy with the normalized values
 export function normalizeRecord(record) {
@@ -48,10 +48,10 @@ export function normalizeRecord(record) {
     ...record,
     title: typeof record.title === "string" ? record.title.trim() : "",
     creator: typeof record.creator === "string" ? record.creator.trim() : "",
-    genre: typeof record.genre === "string" ? record.genre.trim().toLowerCase() : "unknown",
+    category: typeof record.category === "string" ? record.category.trim().toLowerCase() : "unknown",
+    description: typeof record.description === "string" ? record.description.trim().toLowerCase(): "empty",
     minutes: Number(record.minutes) || 0,
-    rating: Number(record.rating) || 0,
-    read: Boolean(record.read)
+
   }; 
 }
 
@@ -70,9 +70,9 @@ export function searchRecords(records, query){
     return records.filter((record) =>{
         const titleSearch = String(record.title ?? "").toLowerCase().includes(cleanQuery);
         const creatorSearch = String(record.creator ?? "").toLowerCase().includes(cleanQuery);
-        const genreSearch = String(record.genre ?? "").toLowerCase().includes(cleanQuery);
+        const categorySearch = String(record.category ?? "").toLowerCase().includes(cleanQuery);
         const descriptionSearch = String(record.description ?? "").toLowerCase().includes(cleanQuery);
-        return titleSearch || creatorSearch || genreSearch || descriptionSearch; 
+        return titleSearch || creatorSearch || categorySearch || descriptionSearch; 
     });
     
 }
@@ -94,7 +94,7 @@ export function sortRecords(records, property) {
 
 
 //if array is empty, returns 0 in all
-//then creates an array checking averageMinutes, how many categories (or if there isnt one), how many books, and the total time for all them. 
+//then creates an array checking averageMinutes, how many genres (or if there isnt one), how many books, and the total time for all them. 
 export function summarizeRecords(records) {
     if (records.length === 0) {
         return {count: 0, totalMinutes: 0, averageMinutes: 0, byCategory:{} };
@@ -115,22 +115,8 @@ export function summarizeRecords(records) {
     byCategory
   };
 }
-//normalizes and summarizes 
-//Does use the previous normalizeRecord 
+//normalizes before using the above summarize
 export function buildReport(records) {
-    if (records.length === 0) {
-        return {count: 0, readCount: 0, totalMinutes: 0, averageRating: 0 };
-    }
-   const normalized = records.map(normalizeRecord);
-   const readCount = normalized.filter((r) => r.read).length;
-   const totalMinutes = normalized.reduce((sum, r) => sum + r.minutes, 0);
-   const totalRating = normalized.reduce((sum, r) => sum+r.rating, 0);
-
-   return {
-    count: normalized.length,
-    readCount,
-    totalMinutes,
-    averageRating: Number((totalRating / normalized.length).toFixed(2))
-   }
-
+    const normalized = records.map(normalizeRecord);
+    return summarizeRecords(normalized);
 }
